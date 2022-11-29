@@ -548,6 +548,14 @@ class FlaggableWikiPage extends WikiPage {
 			] )
 			->caller( __METHOD__ )
 			->execute();
+		# Update pending edit tracking table
+		$this->updatePendingList( $this->getId(), $latest );
+		# THL LOOP custom Hook.
+		# @author Dennis Krohn krohnden
+		$hookContainer = MediaWikiServices::getInstance()->getHookContainer();
+		$hookContainer->run( 'AfterStabilizeChange', array( $this->getTitle(), $revRecord->getContent( MediaWiki\Revision\RevisionRecord::RAW ), $srev->getUser() ) );
+		# /THL LOOP
+		return true;
 	}
 
 	/**
@@ -558,6 +566,14 @@ class FlaggableWikiPage extends WikiPage {
 			return; // nothing to do
 		}
 		$dbw = MediaWikiServices::getInstance()->getConnectionProvider()->getPrimaryDatabase();
+		$dbw->delete( 'flaggedpages', [ 'fp_page_id' => $this->getId() ], __METHOD__ );
+		$dbw->delete( 'flaggedpage_pending', [ 'fpp_page_id' => $this->getId() ], __METHOD__ );
+		# THL LOOP custom Hook.
+		# @author Dennis Krohn krohnden
+		$hookContainer = MediaWikiServices::getInstance()->getHookContainer();
+		$hookContainer->run( 'AfterClearStable', array( $this->getTitle() ) );
+		# /THL LOOP
+	}
 
 		$dbw->newDeleteQueryBuilder()
 			->deleteFrom( 'flaggedpages' )
