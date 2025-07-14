@@ -573,7 +573,6 @@ class FlaggableWikiPage extends WikiPage {
 		$hookContainer = MediaWikiServices::getInstance()->getHookContainer();
 		$hookContainer->run( 'AfterClearStable', array( $this->getTitle() ) );
 		# /THL LOOP
-	}
 
 		$dbw->newDeleteQueryBuilder()
 			->deleteFrom( 'flaggedpages' )
